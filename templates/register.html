@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Register — AI WiFi Optimizer</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .auth-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 48px 40px;
+    width: 100%; max-width: 440px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+  }
+  .brand {
+    display: flex; align-items: center;
+    gap: 12px; margin-bottom: 28px;
+    justify-content: center;
+  }
+  .brand-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 14px;
+    display: grid; place-items: center;
+    font-size: 22px; color: #fff;
+  }
+  .brand-name { font-size: 20px; font-weight: 800; color: #fff; }
+  .brand-sub  { font-size: 12px; color: #94a3b8; }
+  h2 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #94a3b8; margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 13px; font-weight: 600;
+          color: #cbd5e1; margin-bottom: 7px; }
+  .input-wrap { position: relative; }
+  .input-wrap i {
+    position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: #64748b; font-size: 16px;
+  }
+  input {
+    width: 100%; padding: 12px 14px 12px 42px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    color: #fff; font-size: 14px;
+    outline: none; transition: border .2s;
+  }
+  input:focus { border-color: #3b82f6; background: rgba(59,130,246,0.08); }
+  input::placeholder { color: #475569; }
+  /* ── Auto ID field — read-only ──────────────────────── */
+  .id-field-wrap {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .id-field-wrap i {
+    position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: #8b5cf6; font-size: 16px; z-index: 1;
+  }
+  .id-display {
+    width: 100%;
+    padding: 12px 14px 12px 42px;
+    background: rgba(139,92,246,0.12);
+    border: 1.5px solid rgba(139,92,246,0.4);
+    border-radius: 12px;
+    color: #c4b5fd;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: monospace;
+    letter-spacing: 1px;
+    cursor: not-allowed;
+    user-select: none;
+  }
+  .id-badge {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    background: rgba(139,92,246,0.2);
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: #a78bfa;
+    font-weight: 600;
+  }
+  .id-hint {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 5px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  /* ── Password strength ──────────────────────────────── */
+  .strength-bar {
+    height: 3px; border-radius: 2px;
+    background: rgba(255,255,255,0.1);
+    margin-top: 6px; overflow: hidden;
+  }
+  .strength-fill {
+    height: 100%; border-radius: 2px;
+    transition: width .3s, background .3s;
+    width: 0%;
+  }
+  .strength-label { font-size: 11px; margin-top: 4px; }
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border: none; border-radius: 12px;
+    color: #fff; font-size: 15px; font-weight: 700;
+    cursor: pointer; margin-top: 8px;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .divider { text-align: center; color: #475569; font-size: 13px; margin: 20px 0; }
+  .link-row { text-align: center; font-size: 14px; color: #94a3b8; }
+  .link-row a { color: #3b82f6; text-decoration: none; font-weight: 600; }
+  .alert-msg {
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 10px; padding: 12px 16px;
+    color: #fca5a5; font-size: 13px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .success-msg {
+    background: rgba(16,185,129,0.15);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 10px; padding: 12px 16px;
+    color: #6ee7b7; font-size: 13px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hint { font-size: 11px; color: #475569; margin-top: 5px; }
+  /* ── toggle password ───────────────────────────────── */
+  .toggle-pw {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: #64748b; cursor: pointer; font-size: 16px;
+    padding: 0;
+  }
+</style>
+</head>
+<body>
+<div class="auth-card">
+  <div class="brand">
+    <div class="brand-icon"><i class="bi bi-router-fill"></i></div>
+    <div>
+      <div class="brand-name">WiFi Optimizer</div>
+      <div class="brand-sub">AI-Powered NOC</div>
+    </div>
+  </div>
+
+  <h2>Create account 🚀</h2>
+  <p class="subtitle">Start monitoring your WiFi with AI</p>
+
+  <!-- Alert / Success messages -->
+  <div id="alert-box" style="display:none"></div>
+
+  {% if error %}
+  <div class="alert-msg"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
+  {% endif %}
+
+  <!-- ── Auto-Generated User ID (read-only) ──────────── -->
+  <div class="form-group">
+    <label><i class="bi bi-fingerprint" style="color:#8b5cf6"></i> &nbsp;Your User ID <span style="color:#8b5cf6">(Auto-Generated)</span></label>
+    <div class="id-field-wrap">
+      <i class="bi bi-hash"></i>
+      <div class="id-display" id="preview-user-id">USR-???</div>
+      <span class="id-badge">AUTO</span>
+    </div>
+    <div class="id-hint">
+      <i class="bi bi-info-circle" style="color:#8b5cf6"></i>
+      This ID is automatically assigned — you cannot change it
+    </div>
+  </div>
+
+  <form id="register-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name</label>
+        <div class="input-wrap">
+          <i class="bi bi-person-fill"></i>
+          <input type="text" id="full_name" name="full_name" placeholder="John Doe" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <div class="input-wrap">
+          <i class="bi bi-at"></i>
+          <input type="text" id="username" name="username" placeholder="johndoe" required/>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <div class="input-wrap">
+        <i class="bi bi-envelope-fill"></i>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Router / Network Name</label>
+      <div class="input-wrap">
+        <i class="bi bi-router-fill"></i>
+        <input type="text" id="router_name" name="router_name" placeholder="Home Router"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <i class="bi bi-lock-fill"></i>
+        <input type="password" id="password" name="password" placeholder="Min. 6 characters" required/>
+        <button type="button" class="toggle-pw" onclick="togglePw('password',this)">
+          <i class="bi bi-eye-slash"></i>
+        </button>
+      </div>
+      <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+      <div class="strength-label" id="strength-label" style="color:#475569"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Confirm Password</label>
+      <div class="input-wrap">
+        <i class="bi bi-shield-lock-fill"></i>
+        <input type="password" id="confirm_password" name="confirm_password"
+               placeholder="Repeat password" required/>
+        <button type="button" class="toggle-pw" onclick="togglePw('confirm_password',this)">
+          <i class="bi bi-eye-slash"></i>
+        </button>
+      </div>
+      <div class="hint" id="match-hint"></div>
+    </div>
+
+    <button type="submit" class="btn-primary" id="submit-btn">
+      <i class="bi bi-person-plus-fill"></i> Create Account
+    </button>
+  </form>
+
+  <div class="divider">— or —</div>
+  <div class="link-row">
+    Already have an account? <a href="/login">Sign in</a>
+  </div>
+</div>
+
+<script>
+// ── جلب الـ next user ID من السيرفر ──────────────────────────
+async function loadNextUserId() {
+  try {
+    const res  = await fetch('/api/next-user-id');
+    const data = await res.json();
+    if (data.user_code) {
+      document.getElementById('preview-user-id').textContent = data.user_code;
+    }
+  } catch (e) {
+    document.getElementById('preview-user-id').textContent = 'USR-AUTO';
+  }
+}
+loadNextUserId();
+
+// ── Password strength ─────────────────────────────────────────
+document.getElementById('password').addEventListener('input', function() {
+  const v = this.value;
+  const fill  = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+  let pct = 0, color = '#ef4444', text = '';
+  if (v.length >= 6)  { pct = 33; color = '#f59e0b'; text = 'Fair'; }
+  if (v.length >= 8 && /[A-Z]/.test(v)) { pct = 66; color = '#3b82f6'; text = 'Good'; }
+  if (v.length >= 10 && /[A-Z]/.test(v) && /[0-9]/.test(v) && /[^a-zA-Z0-9]/.test(v)) {
+    pct = 100; color = '#10b981'; text = 'Strong';
+  }
+  fill.style.width      = pct + '%';
+  fill.style.background = color;
+  label.textContent     = text;
+  label.style.color     = color;
+});
+
+// ── Password match ────────────────────────────────────────────
+document.getElementById('confirm_password').addEventListener('input', function() {
+  const pw    = document.getElementById('password').value;
+  const hint  = document.getElementById('match-hint');
+  if (this.value === pw && pw.length > 0) {
+    hint.textContent  = '✅ Passwords match';
+    hint.style.color  = '#10b981';
+  } else if (this.value.length > 0) {
+    hint.textContent  = '❌ Passwords do not match';
+    hint.style.color  = '#ef4444';
+  } else {
+    hint.textContent = '';
+  }
+});
+
+// ── Toggle password visibility ────────────────────────────────
+function togglePw(id, btn) {
+  const input = document.getElementById(id);
+  const icon  = btn.querySelector('i');
+  if (input.type === 'password') {
+    input.type        = 'text';
+    icon.className    = 'bi bi-eye';
+  } else {
+    input.type        = 'password';
+    icon.className    = 'bi bi-eye-slash';
+  }
+}
+
+// ── Form Submit via API ───────────────────────────────────────
+document.getElementById('register-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn    = document.getElementById('submit-btn');
+  const box    = document.getElementById('alert-box');
+  const pw     = document.getElementById('password').value;
+  const cpw    = document.getElementById('confirm_password').value;
+
+  if (pw !== cpw) {
+    box.className   = 'alert-msg';
+    box.innerHTML   = '<i class="bi bi-exclamation-circle"></i> Passwords do not match';
+    box.style.display = 'flex';
+    return;
+  }
+
+  btn.disabled    = true;
+  btn.textContent = '⏳ Creating account…';
+
+  try {
+    const res  = await fetch('/api/auth/register', {
+      method:  'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        full_name:   document.getElementById('full_name').value.trim(),
+        username:    document.getElementById('username').value.trim(),
+        email:       document.getElementById('email').value.trim(),
+        router_name: document.getElementById('router_name').value.trim() || 'My Router',
+        password:    pw,
+      })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      // اعرض الـ ID المُولَّد
+      const code = data.user_code || document.getElementById('preview-user-id').textContent;
+      box.className   = 'success-msg';
+      box.innerHTML   = `<i class="bi bi-check-circle-fill"></i>
+        Account created! Your ID: <b style="color:#6ee7b7;font-family:monospace">${code}</b>
+        — Redirecting…`;
+      box.style.display = 'flex';
+      setTimeout(() => { window.location.href = '/login'; }, 2000);
+    } else {
+      box.className   = 'alert-msg';
+      box.innerHTML   = `<i class="bi bi-exclamation-circle"></i> ${data.message}`;
+      box.style.display = 'flex';
+      btn.disabled    = false;
+      btn.innerHTML   = '<i class="bi bi-person-plus-fill"></i> Create Account';
+    }
+  } catch(err) {
+    box.className   = 'alert-msg';
+    box.innerHTML   = '<i class="bi bi-exclamation-circle"></i> Network error — try again';
+    box.style.display = 'flex';
+    btn.disabled    = false;
+    btn.innerHTML   = '<i class="bi bi-person-plus-fill"></i> Create Account';
+  }
+});
+</script>
+</body>
+</html>

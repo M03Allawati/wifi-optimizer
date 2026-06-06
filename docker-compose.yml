@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+
+  # ── MySQL Database ─────────────────────────────
+  wifi-mysql:
+    image: mysql:8.0
+    container_name: wifi-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: wifi_db
+    ports:
+      - "3311:3306"
+    volumes:
+      - wifi_mysql_data:/var/lib/mysql
+    networks:
+      - wifi-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── phpMyAdmin ─────────────────────────────────
+  wifi-phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: wifi-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      - wifi-mysql
+    environment:
+      PMA_HOST: wifi-mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "9001:80"
+    networks:
+      - wifi-network
+
+volumes:
+  wifi_mysql_data:
+
+networks:
+  wifi-network:
+    driver: bridge

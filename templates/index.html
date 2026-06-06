@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI WiFi Optimizer — NOC Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="/static/css/style.css" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<div class="sidebar" id="sidebar">
+
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-router-fill"></i></div>
+    <div>
+      <div class="brand-title">WiFi Optimizer</div>
+      <div class="brand-sub">AI-Powered NOC</div>
+    </div>
+  </div>
+
+  <!-- Network Scan Buttons — Fixed + Live -->
+  <div class="sidebar-scan">
+    <!-- زر 1: Fixed Scan — يسكان مرة واحدة ويعطي نتيجة -->
+    <button class="scan-btn" onclick="scanRealNetwork()" id="scan-btn-fixed"
+            style="background:linear-gradient(135deg,#3498db,#8b5cf6);margin-bottom:8px">
+      <i class="bi bi-radar"></i>
+      <span>Scan Real Network</span>
+    </button>
+
+    <!-- زر 2: Live Scan — يتحدث باستمرار كل 5 ثوان -->
+    <button class="scan-btn" onclick="toggleLiveScan()" id="scan-btn-live"
+            style="background:linear-gradient(135deg,#27ae60,#2ecc71)">
+      <i class="bi bi-broadcast"></i>
+      <span>Live Scan</span>
+    </button>
+
+    <!-- Labels توضيحية -->
+    <div style="display:flex;gap:6px;margin-top:6px;font-size:10px;color:rgba(255,255,255,0.5)">
+      <span style="flex:1;text-align:center">📸 One-time</span>
+      <span style="flex:1;text-align:center">📡 Continuous</span>
+    </div>
+
+    <div class="scan-status" id="scan-status"></div>
+    <div class="network-info" id="network-info" style="display:none">
+      <div class="info-pill">
+        <i class="bi bi-wifi"></i>
+        <span id="wifi-name">--</span>
+      </div>
+      <div class="info-pill">
+        <i class="bi bi-hdd-network"></i>
+        <span id="local-ip">--</span>
+      </div>
+      <div class="info-pill">
+        <i class="bi bi-speedometer2"></i>
+        <span id="real-speed">-- Mbps</span>
+      </div>
+      <div class="info-pill">
+        <i class="bi bi-people-fill"></i>
+        <span id="real-devices">-- devices</span>
+      </div>
+      <div class="info-pill">
+        <i class="bi bi-reception-4"></i>
+        <span id="real-rssi">-- dBm</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send Report Button -->
+<div style="padding: 0 12px 8px">
+  <button class="scan-btn" onclick="sendReport()"
+          id="report-btn"
+          style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">
+    <i class="bi bi-envelope-fill"></i>
+    <span>Send Report to Email</span>
+  </button>
+  <div class="scan-status" id="report-status"></div>
+</div>
+
+  <!-- User Card -->
+  <div class="sidebar-user">
+    <div class="user-avatar"><i class="bi bi-person-fill"></i></div>
+    <div class="user-info">
+      <div class="user-name"  id="user-name">Loading…</div>
+      <div class="user-email" id="user-email">--</div>
+    </div>
+    <button class="user-menu-btn" onclick="showSection('settings')" title="Settings">
+      <i class="bi bi-gear-fill"></i>
+    </button>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="sidebar-stats">
+    <div class="stat-pill">
+      <span class="stat-pill-label">Router</span>
+      <span class="stat-pill-value" id="sb-router-status">
+        <span class="dot-green"></span> Online
+      </span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-label">Devices</span>
+      <span class="stat-pill-value" id="sb-devices">--</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-label">Speed</span>
+      <span class="stat-pill-value" id="sb-speed">-- Mbps</span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+      <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+    </a>
+    <a class="nav-link" href="#" onclick="showSection('analytics')">
+      <i class="bi bi-graph-up-arrow"></i><span>Analytics</span>
+    </a>
+    <a class="nav-link" href="#" onclick="showSection('models')">
+      <i class="bi bi-cpu"></i><span>AI Models</span>
+    </a>
+
+    <div class="nav-section-label">Monitoring</div>
+    <a class="nav-link" href="#" onclick="showSection('alerts')">
+      <i class="bi bi-bell"></i><span>Alerts</span>
+      <span class="badge-count" id="alert-badge">0</span>
+    </a>
+    <a class="nav-link" href="#" onclick="showSection('history')">
+      <i class="bi bi-clock-history"></i><span>History</span>
+    </a>
+    <a class="nav-link" href="#" onclick="showSection('devices')">
+      <i class="bi bi-hdd-network"></i><span>Devices</span>
+    </a>
+
+    <div class="nav-section-label">Security</div>
+    <a class="nav-link" href="#" onclick="showSection('topology')">
+      <i class="bi bi-diagram-3"></i><span>Topology</span>
+    </a>
+    <a class="nav-link" href="#" onclick="showSection('ai-insights')">
+      <i class="bi bi-lightbulb"></i><span>AI Insights</span>
+    </a>
+    <div class="nav-section-label">Account</div>
+    <a class="nav-link" href="#" onclick="showSection('settings')">
+      <i class="bi bi-sliders"></i><span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="connection-status" id="conn-status">
+      <span class="status-dot active"></span>
+      <span>Live Feed Active</span>
+    </div>
+    <div id="auth-btn-wrap">
+      <button class="auth-btn logout-btn" onclick="doLogout()">
+        <i class="bi bi-box-arrow-right"></i> Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div class="main-content" id="main-content">
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <button class="sidebar-toggle" onclick="toggleSidebar()">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="topbar-title">Network Operations Center</div>
+    <div class="topbar-right">
+      <span class="live-badge"><span class="pulse"></span> LIVE</span>
+      <span class="topbar-time" id="topbar-time">--:--:--</span>
+      <button class="btn-theme" onclick="toggleTheme()">
+        <i class="bi bi-moon-stars-fill" id="theme-icon"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ──────── DASHBOARD ──────── -->
+  <section id="section-dashboard" class="content-section active">
+
+    <div class="kpi-grid">
+      <div class="kpi-card" id="kpi-download">
+        <div class="kpi-icon blue"><i class="bi bi-arrow-down-circle-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Download Speed</div>
+          <div class="kpi-value" id="current-speed">-- Mbps</div>
+          <div class="kpi-sub" id="speed-trend">Fetching…</div>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-forecast">
+        <div class="kpi-icon green"><i class="bi bi-cpu-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">AI Forecast (15 min)</div>
+          <div class="kpi-value" id="forecast-speed">-- Mbps</div>
+          <div class="kpi-sub" id="forecast-sub">Waiting for prediction…</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon purple"><i class="bi bi-device-hdd-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Connected Devices</div>
+          <div class="kpi-value" id="device-count">--</div>
+          <div class="kpi-sub">Active on network</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange"><i class="bi bi-reception-4"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Signal Strength</div>
+          <div class="kpi-value" id="signal-rssi">-- dBm</div>
+          <div class="kpi-sub" id="rssi-label">--</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon teal"><i class="bi bi-arrow-up-circle-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Upload Speed</div>
+          <div class="kpi-value" id="upload-speed">-- Mbps</div>
+          <div class="kpi-sub">Current upload</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <span><i class="bi bi-activity"></i> Real-Time Bandwidth</span>
+          <span class="chart-badge">Live</span>
+        </div>
+        <canvas id="chart-realtime" height="90"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><span><i class="bi bi-pie-chart-fill"></i> Bandwidth Usage</span></div>
+        <canvas id="chart-donut" height="180"></canvas>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="gauge-card">
+        <div class="chart-header"><i class="bi bi-speedometer"></i> Congestion Level</div>
+        <canvas id="chart-gauge" height="160"></canvas>
+        <div class="gauge-label" id="gauge-label">--</div>
+      </div>
+      <div class="rec-card" id="rec-card">
+        <div class="chart-header"><i class="bi bi-robot"></i> AI Recommendation</div>
+        <div class="rec-icon" id="rec-icon">🤖</div>
+        <div class="rec-text" id="rec-text">Analyzing network…</div>
+        <div class="rec-severity" id="rec-severity"></div>
+        <div class="rec-time" id="rec-time"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><i class="bi bi-bar-chart-fill"></i> Hourly Pattern</div>
+        <canvas id="chart-hourly" height="160"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────── ANALYTICS ──────── -->
+  <section id="section-analytics" class="content-section">
+    <h2 class="section-title"><i class="bi bi-graph-up-arrow"></i> Analytics</h2>
+
+    <!-- ── Summary KPI Cards from DB ── -->
+    <div class="kpi-grid" style="margin-bottom:20px">
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="bi bi-arrow-down-circle-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Avg Download</div>
+          <div class="kpi-value" id="an-avg-dl">--</div>
+          <div class="kpi-sub">From your history</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="bi bi-graph-up"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Peak Speed</div>
+          <div class="kpi-value" id="an-max-dl">--</div>
+          <div class="kpi-sub">Highest recorded</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange"><i class="bi bi-graph-down"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Min Speed</div>
+          <div class="kpi-value" id="an-min-dl">--</div>
+          <div class="kpi-sub">Lowest recorded</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon purple"><i class="bi bi-database-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Total Records</div>
+          <div class="kpi-value" id="an-total">--</div>
+          <div class="kpi-sub">Saved in database</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Critical Alerts</div>
+          <div class="kpi-value" id="an-critical">--</div>
+          <div class="kpi-sub">Your network alerts</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card wide">
+        <div class="chart-header"><span>Download vs Predicted — From Database</span></div>
+        <canvas id="chart-compare" height="100"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><span>Prediction Accuracy</span></div>
+        <canvas id="chart-accuracy" height="200"></canvas>
+      </div>
+    </div>
+    <div class="charts-grid" style="margin-top:16px">
+      <div class="chart-card wide">
+        <div class="chart-header"><span>Device Count Over Time</span></div>
+        <canvas id="chart-devices" height="100"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────── AI MODELS ──────── -->
+<section id="section-models" class="content-section">
+  <h2 class="section-title"><i class="bi bi-cpu"></i> AI Model Comparison</h2>
+
+  <!-- Summary KPIs -->
+  <div class="kpi-grid" style="margin-bottom:20px">
+    <div class="kpi-card">
+      <div class="kpi-icon green"><i class="bi bi-trophy-fill"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Best Model</div>
+        <div class="kpi-value" id="best-model-name" style="font-size:16px">--</div>
+        <div class="kpi-sub">Lowest MAE</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon blue"><i class="bi bi-bullseye"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Best MAE</div>
+        <div class="kpi-value" id="best-mae">--</div>
+        <div class="kpi-sub">Mean Absolute Error</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon purple"><i class="bi bi-graph-up"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Best R² Score</div>
+        <div class="kpi-value" id="best-r2">--</div>
+        <div class="kpi-sub">Accuracy metric</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon teal"><i class="bi bi-lightning-fill"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Prediction Target</div>
+        <div class="kpi-value" style="font-size:14px">15 min</div>
+        <div class="kpi-sub">Ahead forecast</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Cards -->
+  <div class="model-grid" id="model-cards">
+    <div class="loading-msg"><i class="bi bi-hourglass-split"></i> Loading…</div>
+  </div>
+
+  <!-- Charts Grid -->
+  <div class="charts-grid" style="margin-top:20px">
+    <div class="chart-card wide">
+      <div class="chart-header">MAE Comparison — Lower is Better</div>
+      <canvas id="chart-models" height="120"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">R² Score — Higher is Better</div>
+      <canvas id="chart-r2" height="120"></canvas>
+    </div>
+  </div>
+
+  <div class="charts-grid" style="margin-top:16px">
+    <div class="chart-card wide">
+      <div class="chart-header">RMSE Comparison — Lower is Better</div>
+      <canvas id="chart-rmse" height="120"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><i class="bi bi-info-circle"></i> Model Explanation</div>
+      <div id="model-explanation" style="padding:10px;font-size:13px;line-height:1.8;color:var(--text-muted)">
+        <b style="color:var(--text)">Linear Regression</b> — Simple baseline model. Fast but limited for complex patterns.<br><br>
+        <b style="color:var(--text)">Random Forest</b> — Ensemble of decision trees. Handles non-linear patterns well.<br><br>
+        <b style="color:var(--text)">XGBoost</b> — Gradient boosting. Usually the most accurate for time-series prediction.
+      </div>
+    </div>
+  </div>
+</section>
+  <!-- ──────── ALERTS ──────── -->
+  <section id="section-alerts" class="content-section">
+    <h2 class="section-title"><i class="bi bi-bell-fill"></i> Alert Center</h2>
+    <div id="alerts-list" class="alerts-list">
+      <div class="loading-msg"><i class="bi bi-shield-check"></i> No alerts yet.</div>
+    </div>
+  </section>
+
+  <!-- ──────── HISTORY ──────── -->
+  <section id="section-history" class="content-section">
+    <h2 class="section-title"><i class="bi bi-clock-history"></i> Prediction History</h2>
+    <div class="table-card">
+      <table class="noc-table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Current (Mbps)</th>
+            <th>Predicted (Mbps)</th>
+            <th>Recommendation</th>
+            <th>Model</th>
+          </tr>
+        </thead>
+        <tbody id="history-body">
+          <tr><td colspan="5" class="loading-msg">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ──────── DEVICES ──────── -->
+  <section id="section-devices" class="content-section">
+    <h2 class="section-title"><i class="bi bi-hdd-network"></i> Connected Devices</h2>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" style="margin-bottom:20px">
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="bi bi-hdd-network-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Total Devices</div>
+          <div class="kpi-value" id="dev-total">--</div>
+          <div class="kpi-sub">On your network</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="bi bi-wifi"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Active Now</div>
+          <div class="kpi-value" id="dev-active">--</div>
+          <div class="kpi-sub">Responded to ping</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon purple"><i class="bi bi-router-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Router IP</div>
+          <div class="kpi-value" id="dev-router" style="font-size:14px">--</div>
+          <div class="kpi-sub">Default gateway</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon teal"><i class="bi bi-pc-display"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">My IP</div>
+          <div class="kpi-value" id="dev-myip" style="font-size:14px">--</div>
+          <div class="kpi-sub">This device</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange"><i class="bi bi-diagram-3-fill"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Vendors Found</div>
+          <div class="kpi-value" id="dev-vendors">--</div>
+          <div class="kpi-sub">Unique manufacturers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scan Button + Email Buttons -->
+    <div style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <button class="scan-btn" onclick="scanDeviceDetails()" id="dev-scan-btn"
+              style="width:auto;padding:10px 24px;background:linear-gradient(135deg,var(--blue),var(--purple))">
+        <i class="bi bi-radar"></i> Scan Device Details
+      </button>
+
+      <!-- زر إرسال تقرير الأجهزة فقط -->
+      <button onclick="sendDeviceReport()" id="dev-email-btn"
+              style="padding:10px 18px;background:linear-gradient(135deg,#10b981,#0891b2);
+                     border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:600;
+                     cursor:pointer;display:flex;align-items:center;gap:6px;opacity:0.5"
+              disabled title="Run scan first">
+        <i class="bi bi-envelope-fill"></i> Send Device Report
+      </button>
+
+      <!-- زر إرسال تقرير الشبكة فقط -->
+      <button onclick="sendNetworkReportOnly()" id="net-email-btn"
+              style="padding:10px 18px;background:linear-gradient(135deg,#f59e0b,#ef4444);
+                     border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:600;
+                     cursor:pointer;display:flex;align-items:center;gap:6px">
+        <i class="bi bi-wifi"></i> Send Network Report
+      </button>
+
+      <!-- زر إرسال التقرير الكامل -->
+      <button onclick="sendFullReport()" id="full-email-btn"
+              style="padding:10px 18px;background:linear-gradient(135deg,#8b5cf6,#ec4899);
+                     border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:600;
+                     cursor:pointer;display:flex;align-items:center;gap:6px;opacity:0.5"
+              disabled title="Run scan first">
+        <i class="bi bi-file-earmark-zip-fill"></i> Send Full Report
+      </button>
+
+      <span id="dev-scan-status" style="font-size:13px;color:var(--text-muted)"></span>
+    </div>
+
+    <!-- Method Comparison -->
+    <div class="charts-grid" style="margin-bottom:16px">
+      <div class="chart-card">
+        <div class="chart-header">
+          <span><i class="bi bi-activity" style="color:var(--blue)"></i> Ping Sweep</span>
+          <span id="ping-count-badge" style="font-size:12px;color:var(--blue);font-weight:600">-- devices</span>
+        </div>
+        <div style="padding:8px 0;font-size:12px;color:var(--text-muted)">
+          Sends ICMP echo to each IP (1–254). Fast, works on all networks. Counts devices that respond.
+        </div>
+        <div id="ping-summary" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <span><i class="bi bi-search" style="color:var(--green)"></i> nmap Scan</span>
+          <span id="nmap-count-badge" style="font-size:12px;color:var(--green);font-weight:600">-- hostnames</span>
+        </div>
+        <div style="padding:8px 0;font-size:12px;color:var(--text-muted)">
+          Network Mapper — resolves hostnames. May be blocked on enterprise networks (eduroam).
+        </div>
+        <div id="nmap-summary" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"></div>
+      </div>
+    </div>
+
+    <!-- Device Table -->
+    <div class="chart-card" style="margin-bottom:16px">
+      <div class="chart-header">
+        <span><i class="bi bi-table"></i> Device List — IP · MAC · Vendor · Type</span>
+        <span id="dev-table-count" style="font-size:12px;color:var(--text-muted)"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="noc-table" id="dev-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>IP Address</th>
+              <th>MAC Address</th>
+              <th>Vendor</th>
+              <th>Type</th>
+              <th>Hostname</th>
+              <th>Role</th>
+              <th>Method</th>
+              <th>🚫 Block</th>
+              <th>⚡ Limit BW</th>
+            </tr>
+          </thead>
+          <tbody id="dev-table-body">
+            <tr><td colspan="10" class="loading-msg">Click "Scan Device Details" to start…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header"><span><i class="bi bi-pie-chart-fill"></i> Vendor Distribution</span></div>
+        <canvas id="chart-vendor" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><span><i class="bi bi-bar-chart-fill"></i> Device Types</span></div>
+        <canvas id="chart-device-types" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Per-Device Bandwidth (original) -->
+    <div class="chart-card" style="margin-top:16px">
+      <div class="chart-header"><i class="bi bi-bar-chart-steps"></i> Per-Device Bandwidth Estimate</div>
+      <canvas id="chart-per-device" height="120"></canvas>
+    </div>
+  </section>
+
+  <!-- ──────── SETTINGS ──────── -->
+  <section id="section-settings" class="content-section">
+    <h2 class="section-title"><i class="bi bi-sliders"></i> Settings</h2>
+    <div class="settings-grid">
+
+      <div class="chart-card">
+        <div class="settings-section-title">
+          <i class="bi bi-person-circle"></i> Profile Information
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">Full Name</label>
+          <input class="s-input" type="text" id="set-fullname" placeholder="Your full name"/>
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">Email Address</label>
+          <input class="s-input" type="email" id="set-email" placeholder="your@email.com"/>
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">Router / Network Name</label>
+          <input class="s-input" type="text" id="set-router" placeholder="e.g. Home WiFi"/>
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">Location</label>
+          <input class="s-input" type="text" id="set-location" placeholder="e.g. Muscat, Oman"/>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="s-btn" onclick="saveSettings()">
+            <i class="bi bi-check-lg"></i> Save Changes
+          </button>
+          <button class="s-btn danger" onclick="doLogout()">
+            <i class="bi bi-box-arrow-right"></i> Sign Out
+          </button>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="settings-section-title">
+          <i class="bi bi-palette"></i> Appearance
+        </div>
+        <label class="s-label">Theme</label>
+        <div class="theme-options">
+          <div class="theme-option selected" id="theme-light" onclick="setTheme('light')">
+            <i class="bi bi-sun-fill" style="color:#f59e0b"></i>
+            <span>Light</span>
+          </div>
+          <div class="theme-option" id="theme-dark" onclick="setTheme('dark')">
+            <i class="bi bi-moon-stars-fill" style="color:#8b5cf6"></i>
+            <span>Dark</span>
+          </div>
+        </div>
+
+        <div class="settings-section-title" style="margin-top:20px">
+          <i class="bi bi-bell"></i> Notifications
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Critical Alerts</div>
+            <div class="toggle-desc">High congestion and signal failures</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked id="notif-critical"/>
+            <span class="slider-sw"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Warning Alerts</div>
+            <div class="toggle-desc">Moderate congestion warnings</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked id="notif-warning"/>
+            <span class="slider-sw"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Live Feed Sound</div>
+            <div class="toggle-desc">Play sound on new alerts</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="notif-sound"/>
+            <span class="slider-sw"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Auto Refresh</div>
+            <div class="toggle-desc">Refresh data every 5 seconds</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked id="notif-refresh"/>
+            <span class="slider-sw"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="settings-section-title">
+          <i class="bi bi-info-circle"></i> Account Information
+        </div>
+        <!-- User ID — read only, auto generated -->
+        <div class="info-card" style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.2);border-radius:10px;margin-bottom:8px">
+          <i class="bi bi-fingerprint" style="color:#8b5cf6;font-size:20px"></i>
+          <div style="flex:1">
+            <div class="info-card-label">User ID <span style="font-size:10px;background:rgba(139,92,246,0.15);color:#8b5cf6;padding:1px 6px;border-radius:4px;margin-left:4px">AUTO</span></div>
+            <div class="info-card-value" id="set-info-userid" style="font-family:monospace;font-size:16px;font-weight:800;color:#7c3aed;letter-spacing:1px">--</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <i class="bi bi-person-badge"></i>
+          <div>
+            <div class="info-card-label">Username</div>
+            <div class="info-card-value" id="set-info-username">--</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <i class="bi bi-envelope-fill"></i>
+          <div>
+            <div class="info-card-label">Email Address</div>
+            <div class="info-card-value" id="set-info-email">--</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <i class="bi bi-router"></i>
+          <div>
+            <div class="info-card-label">Router Name</div>
+            <div class="info-card-value" id="set-info-router">--</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <i class="bi bi-calendar-check"></i>
+          <div>
+            <div class="info-card-label">Member Since</div>
+            <div class="info-card-value" id="set-info-date">--</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <i class="bi bi-shield-check" style="color:var(--green)"></i>
+          <div>
+            <div class="info-card-label">Account Status</div>
+            <div class="info-card-value" style="color:var(--green)">Active ✓</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="settings-section-title">
+          <i class="bi bi-gear"></i> Network Configuration
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">Max Bandwidth (Mbps)</label>
+          <input class="s-input" type="number" id="set-maxbw" placeholder="100" value="100"/>
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">Congestion Threshold (%)</label>
+          <input class="s-input" type="number" id="set-threshold" placeholder="80" value="80"/>
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">Prediction Interval</label>
+          <select class="s-input" id="set-interval">
+            <option value="5">Every 5 seconds</option>
+            <option value="10">Every 10 seconds</option>
+            <option value="30">Every 30 seconds</option>
+          </select>
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">AI Model Preference</label>
+          <select class="s-input" id="set-model">
+            <option value="best">Auto (Best Model)</option>
+            <option value="xgboost">XGBoost</option>
+            <option value="random_forest">Random Forest</option>
+            <option value="linear">Linear Regression</option>
+          </select>
+        </div>
+        <button class="s-btn" onclick="saveNetworkSettings()">
+          <i class="bi bi-wifi"></i> Apply Network Settings
+        </button>
+      </div>
+
+      <!-- Feature 15: Scheduled Reports -->
+      <div class="chart-card">
+        <div class="settings-section-title">
+          <i class="bi bi-calendar-week"></i> Scheduled Reports
+        </div>
+        <div id="sched-status-banner" style="display:none;padding:8px 12px;border-radius:8px;background:rgba(39,174,96,0.15);color:#27ae60;font-size:13px;margin-bottom:12px">
+          <i class="bi bi-check-circle-fill"></i> <span id="sched-status-text">Active</span>
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">Frequency</label>
+          <select class="s-input" id="sched-frequency">
+            <option value="daily">Daily</option>
+            <option value="weekly" selected>Weekly</option>
+          </select>
+        </div>
+        <div class="form-group-s">
+          <label class="s-label">Send at Hour</label>
+          <select class="s-input" id="sched-hour">
+            <option value="6">06:00 AM</option>
+            <option value="7">07:00 AM</option>
+            <option value="8" selected>08:00 AM</option>
+            <option value="9">09:00 AM</option>
+            <option value="10">10:00 AM</option>
+            <option value="12">12:00 PM</option>
+            <option value="18">06:00 PM</option>
+          </select>
+        </div>
+        <div class="form-group-s" id="sched-weekday-group">
+          <label class="s-label">Day of Week</label>
+          <select class="s-input" id="sched-weekday">
+            <option value="0">Monday</option>
+            <option value="1">Tuesday</option>
+            <option value="2">Wednesday</option>
+            <option value="3">Thursday</option>
+            <option value="4">Friday</option>
+            <option value="5">Saturday</option>
+            <option value="6" selected>Sunday</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="s-btn" onclick="setSchedule()" style="flex:1">
+            <i class="bi bi-calendar-check"></i> Set Schedule
+          </button>
+          <button class="s-btn" onclick="sendReportNow()" style="flex:1;background:var(--blue,#3498db)">
+            <i class="bi bi-send-fill"></i> Send Now
+          </button>
+          <button class="s-btn" onclick="cancelSchedule()" style="flex:1;background:#c0392b">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+        </div>
+        <div id="sched-msg" style="margin-top:8px;font-size:13px;color:var(--text-muted)"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Feature 13/14: Block / Limit Modal -->
+  <div id="admin-modal-overlay" onclick="closeAdminModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center">
+    <div onclick="event.stopPropagation()" style="background:#1a1f2e;border-radius:16px;padding:28px;width:440px;max-width:95vw;border:1px solid #2a3050">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h5 id="modal-title" style="margin:0;color:#e0e6f0;font-size:16px">Device Control</h5>
+        <button onclick="closeAdminModal()" style="background:none;border:none;color:#8892a4;font-size:22px;cursor:pointer;line-height:1">&times;</button>
+      </div>
+      <div id="modal-device-info" style="background:#0f1117;border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px;color:#8892a4;line-height:1.6"></div>
+      <div id="modal-body"></div>
+      <div id="modal-result" style="margin-top:12px;font-size:13px;padding:10px 14px;border-radius:8px;display:none"></div>
+    </div>
+  </div>
+
+
+  <!-- ══════════ TOPOLOGY SECTION ══════════ -->
+  <section id="section-topology" class="content-section">
+    <h2 class="section-title"><i class="bi bi-diagram-3"></i> Network Topology Map</h2>
+    <div class="chart-card">
+      <div class="chart-header">
+        <span><i class="bi bi-router"></i> Live Network Map</span>
+        <button onclick="loadTopology()" style="padding:4px 14px;border-radius:7px;border:none;cursor:pointer;background:#3498db;color:#fff;font-size:13px"><i class="bi bi-radar"></i> Scan & Map</button>
+      </div>
+      <div id="topology-container" style="width:100%;height:450px;background:#0f1117;border-radius:12px;position:relative;overflow:hidden">
+        <div id="topology-placeholder" style="display:flex;align-items:center;justify-content:center;height:100%;color:#8892a4;font-size:14px">
+          Click "Scan & Map" to visualize your network topology
+        </div>
+        <canvas id="topology-canvas" style="display:none;width:100%;height:100%"></canvas>
+      </div>
+      <div id="topology-legend" style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap;font-size:12px">
+        <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#3498db;margin-right:4px"></span>Router</span>
+        <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#27ae60;margin-right:4px"></span>This Device</span>
+        <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f39c12;margin-right:4px"></span>Mobile</span>
+        <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#8b5cf6;margin-right:4px"></span>Laptop/PC</span>
+        <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#95a5a6;margin-right:4px"></span>Unknown</span>
+      </div>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="chart-card" style="margin-top:16px">
+      <div class="chart-header"><span><i class="bi bi-calendar-heat"></i> Usage Heatmap — Day × Hour</span></div>
+      <div id="heatmap-container" style="overflow-x:auto">
+        <div id="heatmap-grid" style="display:inline-block;min-width:600px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ AI INSIGHTS SECTION ══════════ -->
+  <section id="section-ai-insights" class="content-section">
+    <h2 class="section-title"><i class="bi bi-lightbulb"></i> AI Insights</h2>
+
+    <!-- Health Score -->
+    <div class="chart-card" style="margin-bottom:16px">
+      <div class="chart-header">
+        <span><i class="bi bi-heart-pulse-fill"></i> Network Health Score</span>
+        <button onclick="loadAutoHeal()" style="padding:4px 14px;border-radius:7px;border:none;cursor:pointer;background:#27ae60;color:#fff;font-size:13px"><i class="bi bi-arrow-clockwise"></i> Analyse</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+        <div style="text-align:center;min-width:120px">
+          <div id="health-score-val" style="font-size:52px;font-weight:700;color:#27ae60">--</div>
+          <div style="font-size:13px;color:#8892a4">/ 100</div>
+          <div id="health-score-label" style="font-size:12px;color:#8892a4;margin-top:4px">Not analysed yet</div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <div id="health-bar-wrap" style="background:#0f1117;border-radius:8px;height:16px;overflow:hidden">
+            <div id="health-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#27ae60,#f39c12);border-radius:8px;transition:width 1s ease"></div>
+          </div>
+          <div id="health-stats" style="margin-top:10px;font-size:12px;color:#8892a4;display:grid;grid-template-columns:1fr 1fr;gap:4px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auto-Heal Recommendations -->
+    <div class="chart-card" style="margin-bottom:16px">
+      <div class="chart-header"><span><i class="bi bi-tools"></i> Auto-Heal Recommendations</span></div>
+      <div id="autoheal-list">
+        <div style="color:#8892a4;text-align:center;padding:20px;font-size:13px">Click "Analyse" to get AI-powered recommendations</div>
+      </div>
+    </div>
+
+    <!-- Anomaly Detection -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <span><i class="bi bi-graph-up-arrow"></i> Anomaly Detection</span>
+        <button onclick="loadAnomalies()" style="padding:4px 14px;border-radius:7px;border:none;cursor:pointer;background:#e74c3c;color:#fff;font-size:13px"><i class="bi bi-search"></i> Detect</button>
+      </div>
+      <div id="anomaly-list">
+        <div style="color:#8892a4;text-align:center;padding:20px;font-size:13px">Click "Detect" to run anomaly analysis on your network history</div>
+      </div>
+    </div>
+
+  </section>
+
+</div><!-- /main-content -->
+
+<!-- ── Email Report Functions ── -->
+<script>
+// البيانات المحفوظة بعد آخر scan للأجهزة
+window._lastDeviceData = { devices: [], network_info: {} };
+
+// نحفّظ بيانات الأجهزة بعد كل scan ناجح — يُستدعى من scanDeviceDetails
+function _saveLastDeviceScan(devices, network_info) {
+  window._lastDeviceData = { devices: devices || [], network_info: network_info || {} };
+  // فعّل أزرار الإيميل
+  const devBtn  = document.getElementById('dev-email-btn');
+  const fullBtn = document.getElementById('full-email-btn');
+  if (devBtn)  { devBtn.disabled  = false; devBtn.style.opacity  = '1'; }
+  if (fullBtn) { fullBtn.disabled = false; fullBtn.style.opacity = '1'; }
+}
+
+// زر 1 — تقرير الأجهزة فقط
+async function sendDeviceReport() {
+  const btn    = document.getElementById('dev-email-btn');
+  const status = document.getElementById('dev-scan-status');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Sending…';
+  if (status) status.textContent = '📧 Sending device report…';
+  try {
+    const res  = await fetch('/api/send-device-report', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(window._lastDeviceData),
+    });
+    const data = await res.json();
+    if (status) status.textContent = data.success ? '✅ ' + data.message : '❌ ' + data.message;
+  } catch(e) {
+    if (status) status.textContent = '❌ Failed to send';
+  }
+  btn.disabled  = false;
+  btn.innerHTML = '<i class="bi bi-envelope-fill"></i> Send Device Report';
+  setTimeout(() => { if (status) status.textContent = ''; }, 5000);
+}
+
+// زر 2 — تقرير الشبكة فقط
+async function sendNetworkReportOnly() {
+  const btn    = document.getElementById('net-email-btn');
+  const status = document.getElementById('dev-scan-status');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Sending…';
+  if (status) status.textContent = '📧 Sending network report…';
+  try {
+    const res  = await fetch('/api/send-report', { method: 'POST' });
+    const data = await res.json();
+    if (status) status.textContent = data.success ? '✅ ' + data.message : '❌ ' + data.message;
+  } catch(e) {
+    if (status) status.textContent = '❌ Failed to send';
+  }
+  btn.disabled  = false;
+  btn.innerHTML = '<i class="bi bi-wifi"></i> Send Network Report';
+  setTimeout(() => { if (status) status.textContent = ''; }, 5000);
+}
+
+// زر 3 — التقرير الكامل (شبكة + أجهزة)
+async function sendFullReport() {
+  const btn    = document.getElementById('full-email-btn');
+  const status = document.getElementById('dev-scan-status');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Sending…';
+  if (status) status.textContent = '📧 Sending full report…';
+  try {
+    const res  = await fetch('/api/send-full-report', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(window._lastDeviceData),
+    });
+    const data = await res.json();
+    if (status) status.textContent = data.success ? '✅ ' + data.message : '❌ ' + data.message;
+  } catch(e) {
+    if (status) status.textContent = '❌ Failed to send';
+  }
+  btn.disabled  = false;
+  btn.innerHTML = '<i class="bi bi-file-earmark-zip-fill"></i> Send Full Report';
+  setTimeout(() => { if (status) status.textContent = ''; }, 5000);
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
